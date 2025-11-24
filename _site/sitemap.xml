@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://your-website-url.example.com/posts/cotacao-dolar/index.html</loc>
+    <lastmod>2025-11-24T05:02:42.831Z</lastmod>
+  </url>
+  <url>
+    <loc>https://your-website-url.example.com/posts/welcome/index.html</loc>
+    <lastmod>2025-11-24T04:04:57.294Z</lastmod>
+  </url>
+  <url>
+    <loc>https://your-website-url.example.com/about.html</loc>
+    <lastmod>2025-11-24T04:04:57.296Z</lastmod>
+  </url>
+  <url>
+    <loc>https://your-website-url.example.com/index.html</loc>
+    <lastmod>2025-11-24T04:32:54.954Z</lastmod>
+  </url>
+  <url>
+    <loc>https://your-website-url.example.com/posts/onibus/index.html</loc>
+    <lastmod>2025-11-24T05:07:09.681Z</lastmod>
+  </url>
+  <url>
+    <loc>https://your-website-url.example.com/posts/regressao/index.html</loc>
+    <lastmod>2025-11-24T05:14:51.867Z</lastmod>
+  </url>
+</urlset>

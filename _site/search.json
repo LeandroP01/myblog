@@ -1,0 +1,44 @@
+[
+  {
+    "objectID": "posts/cotacao-dolar/index.html",
+    "href": "posts/cotacao-dolar/index.html",
+    "title": "COTAÇÃO DO DOLAR",
+    "section": "",
+    "text": "Calculo da Cotação de compra e venda do dolar no mês de Agosto de 2021.\n\nimport calendar\nfrom datetime import datetime, timedelta\nimport requests\nimport plotly.graph_objects as go\nimport plotly.express as px\nimport pandas as pd\n\ndef cotar(dataDolar):\n    # Cria a primeira e última data do mês\n    first_date = datetime.strptime(dataDolar, \"%m%Y\")\n    last_date = first_date.replace(day=calendar.monthrange(first_date.year, first_date.month)[1])\n    \n    datainicio = first_date.strftime(\"%m-%d-%Y\")\n    datafim = last_date.strftime(\"%m-%d-%Y\")\n\n    # Consulta a cotação do dólar no período\n    url = (\n        f\"https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/\"\n        f\"CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?\"\n        f\"@dataInicial='{datainicio}'&@dataFinalCotacao='{datafim}'&$format=json\"\n    )\n    \n    res = requests.get(url).json()\n    \n    # Cria um dicionário com data e armazena (Compra e venda)\n    result = {}\n    for item in res['value']: #Percorre cada cotação\n        data = datetime.strptime(item[\"dataHoraCotacao\"], \"%Y-%m-%d %H:%M:%S.%f\").date()\n        compra = item[\"cotacaoCompra\"]\n        venda = item[\"cotacaoVenda\"]\n        result[data] = (compra, venda)\n    \n    # Obtem o último dia útil disponível\n    def ultimo_dia_util(dia_util):\n        dia_util -= timedelta(days=1)\n        while dia_util &gt;= first_date.date():\n            if dia_util in result:\n                return result[dia_util]\n            dia_util -= timedelta(days=1)\n        return (None, None)\n    \n    dados_cotacao = []\n    data_cotacao = first_date.date()\n    while data_cotacao &lt;= last_date.date():\n        if data_cotacao in result:\n            compra, venda = result[data_cotacao]\n           \n        else:\n            compra, venda = ultimo_dia_util(data_cotacao)\n           \n        dados_cotacao.append({\n            \"Data\": data_cotacao.strftime(\"%d/%m/%Y\"),\n            \"Compra\": compra,\n            \"Venda\": venda,\n            \n        })\n        data_cotacao += timedelta(days=1)\n        \n        \n    # Cria o gráfico\n    df = pd.DataFrame(dados_cotacao)\n\n    fig = px.line(\n        df,\n        x=\"Data\",\n        y=[\"Compra\", \"Venda\"],\n        title=f\"Cotação do Dólar de {first_date.strftime('%d/%m/%Y')} a {last_date.strftime('%d/%m/%Y')}\",\n        labels={\"value\": \"Valor (R$)\", \"variable\": \"Tipo de cotação\"},\n        color_discrete_map={\n    \"Compra\": \"green\",\n    \"Venda\": \"red\"\n}\n    )\n    fig.update_layout(template=\"plotly_white\") \n    fig.show()        \n    \n    \n\ncotar('082021')"
+  },
+  {
+    "objectID": "posts/welcome/index.html",
+    "href": "posts/welcome/index.html",
+    "title": "Welcome To My Blog",
+    "section": "",
+    "text": "This is the first post in a Quarto blog. Welcome!\n\nSince this post doesn’t specify an explicit image, the first image in the post will be used in the listing page of posts."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this blog"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "myblog",
+    "section": "",
+    "text": "COTAÇÃO DO DOLAR\n\n\n\nPython\n\nDolar\n\n\n\n\n\n\n\n\n\nNov 20, 2025\n\n\nLeandro Pires\n\n\n\n\n\n\n\n\n\n\n\n\nTERM. JD. ÂNGELA / METRÔ STA. CRUZ\n\n\n\nPython\n\nMobilidade Urbana\n\n\n\n\n\n\n\n\n\nNov 20, 2025\n\n\nLeandro Pires\n\n\n\n\n\n\n\n\n\n\n\n\nREGRESSÃO LINEAR\n\n\n\nPython\n\nTecnologia\n\n\n\n\n\n\n\n\n\nNov 20, 2025\n\n\nLeandro Pires\n\n\n\n\n\nNo matching items"
+  },
+  {
+    "objectID": "posts/onibus/index.html",
+    "href": "posts/onibus/index.html",
+    "title": "TERM. JD. ÂNGELA / METRÔ STA. CRUZ",
+    "section": "",
+    "text": "Rota referente ao 675K-10 Term. Jd. Ângela / Metro Sta. Cruz\n\nimport os\nimport requests\nimport folium\nfrom dotenv import load_dotenv\nfrom folium import Marker, Icon\n\n\n#  Função de autenticação\n\ndef autenticacao():\n    load_dotenv(\".env\")\n    token = os.getenv(\"SPTRANS_TOKEN\")\n   \n    sessao = requests.Session()\n    res = sessao.post(\n        f\"http://api.olhovivo.sptrans.com.br/v2.1/Login/Autenticar?token={token}\"\n    )\n    \n    if res.text.lower() != \"true\":\n        raise ConnectionError(\"Falha na autenticação.\")\n\n    \n    return sessao\n    \n\n#  Buscar veículos da linha\n\ndef linha(sessao, linha_codigo):\n    res = sessao.get(\n        f\"http://api.olhovivo.sptrans.com.br/v2.1/Posicao/Linha?codigoLinha={linha_codigo}\"\n    )\n\n    data = res.json()\n    veiculos = data.get(\"vs\", [])\n\n    return veiculos\n\n#  Buscar paradas\n\ndef buscar_paradas(sessao, linha_codigo):\n    res = sessao.get(\n        f\"http://api.olhovivo.sptrans.com.br/v2.1/Parada/BuscarParadasPorLinha?codigoLinha={linha_codigo}\"\n\n        \n    )\n\n    return res.json()\n\n\n\n#  Gera o mapa \n\ndef gerar_mapa(veiculos, paradas, linha_codigo):\n    \n    # Centro inicial do mapa\n    if veiculos:\n        centro = [veiculos[0][\"py\"], veiculos[0][\"px\"]]\n    else:\n        centro = [paradas[0][\"py\"], paradas[0][\"px\"]]\n\n    m = folium.Map(location=centro, zoom_start=14)\n\n    # PARADAS\n    for p in paradas:\n        Marker(\n            location=[p[\"py\"], p[\"px\"]],\n            popup=f\"Parada: {p['np']}\",\n            icon=Icon(color=\"red\", icon=\"info-sign\")\n        ).add_to(m)\n\n    # VEÍCULOS \n    for v in veiculos:\n        Marker(\n            location=[v[\"py\"], v[\"px\"]],\n            popup=f\"Prefixo: {v['p']}&lt;br&gt;Hora: {v['ta']}\",\n            tooltip=f\"Ônibus {v['p']}\",\n            icon=Icon(color=\"blue\", icon=\"bus\", prefix=\"fa\")\n        ).add_to(m)\n\n    return m\n    \nsessao = autenticacao()\nparadas = buscar_paradas(sessao, 198)\nveiculos = linha(sessao, 198)\n\ngerar_mapa(veiculos, paradas, 198)\n\nMake this Notebook Trusted to load map: File -&gt; Trust Notebook"
+  },
+  {
+    "objectID": "posts/regressao/index.html",
+    "href": "posts/regressao/index.html",
+    "title": "REGRESSÃO LINEAR",
+    "section": "",
+    "text": "O código desenvolvido em Python aplica regressão linear para encontrar a relação matemática entre as variáveis analisadas.\n\nimport numpy as np\nimport pandas as pd\nimport plotly.express as px\n\n# Lê os Arquivos .txt e converte para para numeros Reais\nwith open(\"X.txt\", \"r\") as arquivo:\n    X = [float(linha.strip()) for linha in arquivo]\n\nwith open(\"y.txt\", \"r\") as arquivo:\n    y = [float(linha.strip()) for linha in arquivo]\n\n# Construção da matriz X \nX_1 = np.array([[1, xi] for xi in X], dtype=float)\ny = np.array(y, dtype=float)\n\ndef reg_linear(X, y):\n    Xt = np.transpose(X) # Matriz transposta\n    XtX = np.dot(Xt, X) # Produto da matriz XᵗX \n    beta = np.dot(np.dot(np.linalg.inv(XtX), Xt), y) # Inverso da Matriz / Multiplica pela matriz Xᵗ e por y\n    return beta  # retorna [a, b]\n\na, b = reg_linear(X_1, y)\n\n\n# DataFrame para plot\ndf = pd.DataFrame({\"x\": X, \"y\": y})\n\n# Linha de regressão\nx_line = np.linspace(min(X), max(X), 100)\ny_line = a + b * x_line\n\n# Plot interativo\nfig = px.scatter(df, x=\"x\", y=\"y\", title=\"Regressão Linear\")\nfig.add_scatter(x=x_line, y=y_line, mode='lines', name='Regressão', line=dict(color='red'))\n\nfig.show()"
+  }
+]

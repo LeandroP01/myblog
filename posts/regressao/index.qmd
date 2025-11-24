@@ -1,0 +1,50 @@
+---
+title: "REGRESSÃO LINEAR"
+author: "Leandro Pires"
+date: "2025-11-20"
+categories: [Python, Tecnologia]
+jupyter: python3
+image: bg4.png
+---
+
+
+O código desenvolvido em Python aplica regressão linear para encontrar a relação matemática entre as variáveis analisadas.
+```{python}
+import numpy as np
+import pandas as pd
+import plotly.express as px
+
+# Lê os Arquivos .txt e converte para para numeros Reais
+with open("X.txt", "r") as arquivo:
+    X = [float(linha.strip()) for linha in arquivo]
+
+with open("y.txt", "r") as arquivo:
+    y = [float(linha.strip()) for linha in arquivo]
+
+# Construção da matriz X 
+X_1 = np.array([[1, xi] for xi in X], dtype=float)
+y = np.array(y, dtype=float)
+
+def reg_linear(X, y):
+    Xt = np.transpose(X) # Matriz transposta
+    XtX = np.dot(Xt, X) # Produto da matriz XᵗX 
+    beta = np.dot(np.dot(np.linalg.inv(XtX), Xt), y) # Inverso da Matriz / Multiplica pela matriz Xᵗ e por y
+    return beta  # retorna [a, b]
+
+a, b = reg_linear(X_1, y)
+
+
+# DataFrame para plot
+df = pd.DataFrame({"x": X, "y": y})
+
+# Linha de regressão
+x_line = np.linspace(min(X), max(X), 100)
+y_line = a + b * x_line
+
+# Plot interativo
+fig = px.scatter(df, x="x", y="y", title="Regressão Linear")
+fig.add_scatter(x=x_line, y=y_line, mode='lines', name='Regressão', line=dict(color='red'))
+
+fig.show()
+
+```

@@ -1,0 +1,1573 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss  xmlns:atom="http://www.w3.org/2005/Atom" 
+      xmlns:media="http://search.yahoo.com/mrss/" 
+      xmlns:content="http://purl.org/rss/1.0/modules/content/" 
+      xmlns:dc="http://purl.org/dc/elements/1.1/" 
+      version="2.0">
+<channel>
+<title>myblog</title>
+<link>https://your-website-url.example.com/</link>
+<atom:link href="https://your-website-url.example.com/index.xml" rel="self" type="application/rss+xml"/>
+<description>A blog built with Quarto</description>
+<generator>quarto-1.8.26</generator>
+<lastBuildDate>Thu, 20 Nov 2025 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>COTAÇÃO DO DOLAR</title>
+  <dc:creator>Leandro Pires</dc:creator>
+  <link>https://your-website-url.example.com/posts/cotacao-dolar/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>Calculo da Cotação de compra e venda do dolar no mês de Agosto de 2021.</p>
+<div id="70b9f7da" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> calendar</span>
+<span id="cb1-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> datetime <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> datetime, timedelta</span>
+<span id="cb1-3"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> requests</span>
+<span id="cb1-4"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> plotly.graph_objects <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> go</span>
+<span id="cb1-5"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> plotly.express <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> px</span>
+<span id="cb1-6"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> pandas <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> pd</span>
+<span id="cb1-7"></span>
+<span id="cb1-8"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> cotar(dataDolar):</span>
+<span id="cb1-9">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Cria a primeira e última data do mês</span></span>
+<span id="cb1-10">    first_date <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> datetime.strptime(dataDolar, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%m%Y"</span>)</span>
+<span id="cb1-11">    last_date <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> first_date.replace(day<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>calendar.monthrange(first_date.year, first_date.month)[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>])</span>
+<span id="cb1-12">    </span>
+<span id="cb1-13">    datainicio <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> first_date.strftime(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%m-</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%d</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">-%Y"</span>)</span>
+<span id="cb1-14">    datafim <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> last_date.strftime(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%m-</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%d</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">-%Y"</span>)</span>
+<span id="cb1-15"></span>
+<span id="cb1-16">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Consulta a cotação do dólar no período</span></span>
+<span id="cb1-17">    url <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (</span>
+<span id="cb1-18">        <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/"</span></span>
+<span id="cb1-19">        <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"CotacaoDolarPeriodo(dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?"</span></span>
+<span id="cb1-20">        <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"@dataInicial='</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>datainicio<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'&amp;@dataFinalCotacao='</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>datafim<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'&amp;$format=json"</span></span>
+<span id="cb1-21">    )</span>
+<span id="cb1-22">    </span>
+<span id="cb1-23">    res <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> requests.get(url).json()</span>
+<span id="cb1-24">    </span>
+<span id="cb1-25">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Cria um dicionário com data e armazena (Compra e venda)</span></span>
+<span id="cb1-26">    result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> {}</span>
+<span id="cb1-27">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> item <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> res[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'value'</span>]: <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#Percorre cada cotação</span></span>
+<span id="cb1-28">        data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> datetime.strptime(item[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"dataHoraCotacao"</span>], <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%Y-%m-</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%d</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;"> %H:%M:%S.</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%f</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>).date()</span>
+<span id="cb1-29">        compra <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> item[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cotacaoCompra"</span>]</span>
+<span id="cb1-30">        venda <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> item[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"cotacaoVenda"</span>]</span>
+<span id="cb1-31">        result[data] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> (compra, venda)</span>
+<span id="cb1-32">    </span>
+<span id="cb1-33">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Obtem o último dia útil disponível</span></span>
+<span id="cb1-34">    <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> ultimo_dia_util(dia_util):</span>
+<span id="cb1-35">        dia_util <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-=</span> timedelta(days<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb1-36">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">while</span> dia_util <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> first_date.date():</span>
+<span id="cb1-37">            <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> dia_util <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> result:</span>
+<span id="cb1-38">                <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> result[dia_util]</span>
+<span id="cb1-39">            dia_util <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-=</span> timedelta(days<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb1-40">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> (<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">None</span>)</span>
+<span id="cb1-41">    </span>
+<span id="cb1-42">    dados_cotacao <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb1-43">    data_cotacao <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> first_date.date()</span>
+<span id="cb1-44">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">while</span> data_cotacao <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> last_date.date():</span>
+<span id="cb1-45">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> data_cotacao <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> result:</span>
+<span id="cb1-46">            compra, venda <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> result[data_cotacao]</span>
+<span id="cb1-47">           </span>
+<span id="cb1-48">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb1-49">            compra, venda <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> ultimo_dia_util(data_cotacao)</span>
+<span id="cb1-50">           </span>
+<span id="cb1-51">        dados_cotacao.append({</span>
+<span id="cb1-52">            <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Data"</span>: data_cotacao.strftime(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%d</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">/%m/%Y"</span>),</span>
+<span id="cb1-53">            <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Compra"</span>: compra,</span>
+<span id="cb1-54">            <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Venda"</span>: venda,</span>
+<span id="cb1-55">            </span>
+<span id="cb1-56">        })</span>
+<span id="cb1-57">        data_cotacao <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+=</span> timedelta(days<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb1-58">        </span>
+<span id="cb1-59">        </span>
+<span id="cb1-60">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Cria o gráfico</span></span>
+<span id="cb1-61">    df <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame(dados_cotacao)</span>
+<span id="cb1-62"></span>
+<span id="cb1-63">    fig <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> px.line(</span>
+<span id="cb1-64">        df,</span>
+<span id="cb1-65">        x<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Data"</span>,</span>
+<span id="cb1-66">        y<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Compra"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Venda"</span>],</span>
+<span id="cb1-67">        title<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Cotação do Dólar de </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>first_date<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span>strftime(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%d</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">/%m/%Y'</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;"> a </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>last_date<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">.</span>strftime(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%d</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">/%m/%Y'</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>,</span>
+<span id="cb1-68">        labels<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>{<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"value"</span>: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Valor (R$)"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"variable"</span>: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Tipo de cotação"</span>},</span>
+<span id="cb1-69">        color_discrete_map<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>{</span>
+<span id="cb1-70">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Compra"</span>: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"green"</span>,</span>
+<span id="cb1-71">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Venda"</span>: <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"red"</span></span>
+<span id="cb1-72">}</span>
+<span id="cb1-73">    )</span>
+<span id="cb1-74">    fig.update_layout(template<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"plotly_white"</span>) </span>
+<span id="cb1-75">    fig.show()        </span>
+<span id="cb1-76">    </span>
+<span id="cb1-77">    </span>
+<span id="cb1-78"></span>
+<span id="cb1-79">cotar(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'082021'</span>)</span></code></pre></div></div>
+<div class="cell-output cell-output-display">
+<div>            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script type="text/javascript">if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script>                <script type="text/javascript">window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.2.0.min.js" integrity="sha256-iZ2u/oU2wf/vDbl/ChcX93WgbBRSBvUO6N413hDz7xM=" crossorigin="anonymous"></script>                <div id="896a8c2b-e9ad-446c-9275-8da39d031331" class="plotly-graph-div" style="height:525px; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("896a8c2b-e9ad-446c-9275-8da39d031331")) {                    Plotly.newPlot(                        "896a8c2b-e9ad-446c-9275-8da39d031331",                        [{"hovertemplate":"Tipo de cota\u00e7\u00e3o=Compra\u003cbr\u003eData=%{x}\u003cbr\u003eValor (R$)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Compra","line":{"color":"green","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines","name":"Compra","orientation":"v","showlegend":true,"x":["01\u002f08\u002f2021","02\u002f08\u002f2021","03\u002f08\u002f2021","04\u002f08\u002f2021","05\u002f08\u002f2021","06\u002f08\u002f2021","07\u002f08\u002f2021","08\u002f08\u002f2021","09\u002f08\u002f2021","10\u002f08\u002f2021","11\u002f08\u002f2021","12\u002f08\u002f2021","13\u002f08\u002f2021","14\u002f08\u002f2021","15\u002f08\u002f2021","16\u002f08\u002f2021","17\u002f08\u002f2021","18\u002f08\u002f2021","19\u002f08\u002f2021","20\u002f08\u002f2021","21\u002f08\u002f2021","22\u002f08\u002f2021","23\u002f08\u002f2021","24\u002f08\u002f2021","25\u002f08\u002f2021","26\u002f08\u002f2021","27\u002f08\u002f2021","28\u002f08\u002f2021","29\u002f08\u002f2021","30\u002f08\u002f2021","31\u002f08\u002f2021"],"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAA+H+U9gZfmIwUQF1txf6y+xRAL90kBoHVFEAT8kHPZpUUQGfV52or9hRAZ9Xnaiv2FEBn1edqK\u002fYUQJYhjnVxGxVAGJXUCWjiFECTOgFNhM0UQOOlm8Qg8BRAeJyiI7n8FEB4nKIjufwUQHicoiO5\u002fBRAyeU\u002fpN\u002f+FEC5jQbwFggVQEymCkYlNRVAz2bV52qrFUAwuycPC7UVQDC7Jw8LtRVAMLsnDwu1FUBGtvP91HgVQGpN845TNBVAeVioNc37FECASL99HfgUQDj4wmSq4BRAOPjCZKrgFEA4+MJkquAUQNc07zhFxxRAio7k8h+SFEA="},"yaxis":"y","type":"scatter"},{"hovertemplate":"Tipo de cota\u00e7\u00e3o=Venda\u003cbr\u003eData=%{x}\u003cbr\u003eValor (R$)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Venda","line":{"color":"red","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines","name":"Venda","orientation":"v","showlegend":true,"x":["01\u002f08\u002f2021","02\u002f08\u002f2021","03\u002f08\u002f2021","04\u002f08\u002f2021","05\u002f08\u002f2021","06\u002f08\u002f2021","07\u002f08\u002f2021","08\u002f08\u002f2021","09\u002f08\u002f2021","10\u002f08\u002f2021","11\u002f08\u002f2021","12\u002f08\u002f2021","13\u002f08\u002f2021","14\u002f08\u002f2021","15\u002f08\u002f2021","16\u002f08\u002f2021","17\u002f08\u002f2021","18\u002f08\u002f2021","19\u002f08\u002f2021","20\u002f08\u002f2021","21\u002f08\u002f2021","22\u002f08\u002f2021","23\u002f08\u002f2021","24\u002f08\u002f2021","25\u002f08\u002f2021","26\u002f08\u002f2021","27\u002f08\u002f2021","28\u002f08\u002f2021","29\u002f08\u002f2021","30\u002f08\u002f2021","31\u002f08\u002f2021"],"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAA+H8+eVioNY0UQAfwFkhQ\u002fBRA2V92Tx7WFECgibDh6ZUUQBBYObTI9hRAEFg5tMj2FEAQWDm0yPYUQECk374OHBVAwhcmUwXjFEA8vVKWIc4UQI0o7Q2+8BRAIR\u002f0bFb9FEAhH\u002fRsVv0UQCEf9GxW\u002fRRAc2iR7Xz\u002fFEBiEFg5tAgVQPYoXI\u002fCNRVAeekmMQisFUDZPXlYqLUVQNk9eViotRVA2T15WKi1FUDvOEVHcnkVQBTQRNjwNBVAI9v5fmr8FEApyxDHuvgUQOF6FK5H4RRA4XoUrkfhFEDhehSuR+EUQIC3QILixxRANBE2PL2SFEA="},"yaxis":"y","type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"margin":{"b":0,"l":0,"r":0,"t":30},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"Data"}},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Valor (R$)"}},"legend":{"title":{"text":"Tipo de cota\u00e7\u00e3o"},"tracegroupgap":0},"title":{"text":"Cota\u00e7\u00e3o do D\u00f3lar de 01\u002f08\u002f2021 a 31\u002f08\u002f2021"}},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('896a8c2b-e9ad-446c-9275-8da39d031331');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };            </script>        </div>
+</div>
+</div>
+
+
+
+ ]]></description>
+  <category>Python</category>
+  <category>Dolar</category>
+  <guid>https://your-website-url.example.com/posts/cotacao-dolar/</guid>
+  <pubDate>Thu, 20 Nov 2025 00:00:00 GMT</pubDate>
+  <media:content url="https://your-website-url.example.com/posts/cotacao-dolar/1679697280641e25800762f_1679697280_3x2_rt.jpg" medium="image" type="image/jpeg"/>
+</item>
+<item>
+  <title>TERM. JD. ÂNGELA / METRÔ STA. CRUZ</title>
+  <dc:creator>Leandro Pires</dc:creator>
+  <link>https://your-website-url.example.com/posts/onibus/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>Rota referente ao 675K-10 Term. Jd. Ângela / Metro Sta. Cruz</p>
+<div id="aacd2b32" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> os</span>
+<span id="cb1-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> requests</span>
+<span id="cb1-3"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> folium</span>
+<span id="cb1-4"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> dotenv <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> load_dotenv</span>
+<span id="cb1-5"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> folium <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> Marker, Icon</span>
+<span id="cb1-6"></span>
+<span id="cb1-7"></span>
+<span id="cb1-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#  Função de autenticação</span></span>
+<span id="cb1-9"></span>
+<span id="cb1-10"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> autenticacao():</span>
+<span id="cb1-11">    load_dotenv(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">".env"</span>)</span>
+<span id="cb1-12">    token <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> os.getenv(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"SPTRANS_TOKEN"</span>)</span>
+<span id="cb1-13">   </span>
+<span id="cb1-14">    sessao <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> requests.Session()</span>
+<span id="cb1-15">    res <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sessao.post(</span>
+<span id="cb1-16">        <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"http://api.olhovivo.sptrans.com.br/v2.1/Login/Autenticar?token=</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>token<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span></span>
+<span id="cb1-17">    )</span>
+<span id="cb1-18">    </span>
+<span id="cb1-19">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> res.text.lower() <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"true"</span>:</span>
+<span id="cb1-20">        <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">raise</span> <span class="pp" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">ConnectionError</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Falha na autenticação."</span>)</span>
+<span id="cb1-21"></span>
+<span id="cb1-22">    </span>
+<span id="cb1-23">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> sessao</span>
+<span id="cb1-24">    </span>
+<span id="cb1-25"></span>
+<span id="cb1-26"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#  Buscar veículos da linha</span></span>
+<span id="cb1-27"></span>
+<span id="cb1-28"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> linha(sessao, linha_codigo):</span>
+<span id="cb1-29">    res <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sessao.get(</span>
+<span id="cb1-30">        <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"http://api.olhovivo.sptrans.com.br/v2.1/Posicao/Linha?codigoLinha=</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>linha_codigo<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span></span>
+<span id="cb1-31">    )</span>
+<span id="cb1-32"></span>
+<span id="cb1-33">    data <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> res.json()</span>
+<span id="cb1-34">    veiculos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> data.get(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"vs"</span>, [])</span>
+<span id="cb1-35"></span>
+<span id="cb1-36">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> veiculos</span>
+<span id="cb1-37"></span>
+<span id="cb1-38"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#  Buscar paradas</span></span>
+<span id="cb1-39"></span>
+<span id="cb1-40"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> buscar_paradas(sessao, linha_codigo):</span>
+<span id="cb1-41">    res <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> sessao.get(</span>
+<span id="cb1-42">        <span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"http://api.olhovivo.sptrans.com.br/v2.1/Parada/BuscarParadasPorLinha?codigoLinha=</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>linha_codigo<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span></span>
+<span id="cb1-43"></span>
+<span id="cb1-44">        </span>
+<span id="cb1-45">    )</span>
+<span id="cb1-46"></span>
+<span id="cb1-47">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> res.json()</span>
+<span id="cb1-48"></span>
+<span id="cb1-49"></span>
+<span id="cb1-50"></span>
+<span id="cb1-51"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">#  Gera o mapa </span></span>
+<span id="cb1-52"></span>
+<span id="cb1-53"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> gerar_mapa(veiculos, paradas, linha_codigo):</span>
+<span id="cb1-54">    </span>
+<span id="cb1-55">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Centro inicial do mapa</span></span>
+<span id="cb1-56">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> veiculos:</span>
+<span id="cb1-57">        centro <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [veiculos[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>][<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"py"</span>], veiculos[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>][<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"px"</span>]]</span>
+<span id="cb1-58">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb1-59">        centro <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [paradas[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>][<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"py"</span>], paradas[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>][<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"px"</span>]]</span>
+<span id="cb1-60"></span>
+<span id="cb1-61">    m <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> folium.Map(location<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>centro, zoom_start<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">14</span>)</span>
+<span id="cb1-62"></span>
+<span id="cb1-63">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># PARADAS</span></span>
+<span id="cb1-64">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> p <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> paradas:</span>
+<span id="cb1-65">        Marker(</span>
+<span id="cb1-66">            location<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>[p[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"py"</span>], p[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"px"</span>]],</span>
+<span id="cb1-67">            popup<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Parada: </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>p[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'np'</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>,</span>
+<span id="cb1-68">            icon<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>Icon(color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"red"</span>, icon<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"info-sign"</span>)</span>
+<span id="cb1-69">        ).add_to(m)</span>
+<span id="cb1-70"></span>
+<span id="cb1-71">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># VEÍCULOS </span></span>
+<span id="cb1-72">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> v <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> veiculos:</span>
+<span id="cb1-73">        Marker(</span>
+<span id="cb1-74">            location<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>[v[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"py"</span>], v[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"px"</span>]],</span>
+<span id="cb1-75">            popup<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Prefixo: </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>v[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'p'</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">&lt;br&gt;Hora: </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>v[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'ta'</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>,</span>
+<span id="cb1-76">            tooltip<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">f"Ônibus </span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">{</span>v[<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'p'</span>]<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">}</span><span class="ss" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"</span>,</span>
+<span id="cb1-77">            icon<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>Icon(color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"blue"</span>, icon<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"bus"</span>, prefix<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"fa"</span>)</span>
+<span id="cb1-78">        ).add_to(m)</span>
+<span id="cb1-79"></span>
+<span id="cb1-80">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> m</span>
+<span id="cb1-81">    </span>
+<span id="cb1-82">sessao <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> autenticacao()</span>
+<span id="cb1-83">paradas <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> buscar_paradas(sessao, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">198</span>)</span>
+<span id="cb1-84">veiculos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> linha(sessao, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">198</span>)</span>
+<span id="cb1-85"></span>
+<span id="cb1-86">gerar_mapa(veiculos, paradas, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">198</span>)</span></code></pre></div></div>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div style="width:100%;"><div style="position:relative;width:100%;height:0;padding-bottom:60%;"><span style="color:#565656">Make this Notebook Trusted to load map: File -&gt; Trust Notebook</span><iframe srcdoc="<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv=&quot;content-type&quot; content=&quot;text/html; charset=UTF-8&quot; />
+    <script src=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js&quot;></script>
+    <script src=&quot;https://code.jquery.com/jquery-3.7.1.min.js&quot;></script>
+    <script src=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js&quot;></script>
+    <script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js&quot;></script>
+    <link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css&quot;/>
+    <link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css&quot;/>
+    <link rel=&quot;stylesheet&quot; href=&quot;https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css&quot;/>
+    <link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css&quot;/>
+    <link rel=&quot;stylesheet&quot; href=&quot;https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css&quot;/>
+    <link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css&quot;/>
+    
+            <meta name=&quot;viewport&quot; content=&quot;width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no&quot; />
+            <style>
+                #map_c45552a41b0474daf398c521166501c9 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class=&quot;folium-map&quot; id=&quot;map_c45552a41b0474daf398c521166501c9&quot; ></div>
+        
+</body>
+<script>
+    
+    
+            var map_c45552a41b0474daf398c521166501c9 = L.map(
+                &quot;map_c45552a41b0474daf398c521166501c9&quot;,
+                {
+                    center: [-23.625634, -46.682873],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  &quot;zoom&quot;: 14,
+  &quot;zoomControl&quot;: true,
+  &quot;preferCanvas&quot;: false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_134e5af61b84192a07e8a27ebf6655b0 = L.tileLayer(
+                &quot;https://tile.openstreetmap.org/{z}/{x}/{y}.png&quot;,
+                {
+  &quot;minZoom&quot;: 0,
+  &quot;maxZoom&quot;: 19,
+  &quot;maxNativeZoom&quot;: 19,
+  &quot;noWrap&quot;: false,
+  &quot;attribution&quot;: &quot;\u0026copy; \u003ca href=\&quot;https://www.openstreetmap.org/copyright\&quot;\u003eOpenStreetMap\u003c/a\u003e contributors&quot;,
+  &quot;subdomains&quot;: &quot;abc&quot;,
+  &quot;detectRetina&quot;: false,
+  &quot;tms&quot;: false,
+  &quot;opacity&quot;: 1,
+}
+
+            );
+        
+    
+            tile_layer_134e5af61b84192a07e8a27ebf6655b0.addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var marker_cbda2c153e569f3ee0aba02533448ff0 = L.marker(
+                [-23.625634, -46.682873],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_039915c3b856d497e1be46bd7220546a = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_49a687b8cc2e92093ac891dc6f4cbdc3 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_c3360b3803f8387dc412564a0828d59e = $(`<div id=&quot;html_c3360b3803f8387dc412564a0828d59e&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: JOAQUIM NABUCO B/C</div>`)[0];
+                popup_49a687b8cc2e92093ac891dc6f4cbdc3.setContent(html_c3360b3803f8387dc412564a0828d59e);
+            
+        
+
+        marker_cbda2c153e569f3ee0aba02533448ff0.bindPopup(popup_49a687b8cc2e92093ac891dc6f4cbdc3)
+        ;
+
+        
+    
+    
+                marker_cbda2c153e569f3ee0aba02533448ff0.setIcon(icon_039915c3b856d497e1be46bd7220546a);
+            
+    
+            var marker_91801f691620ad06f775994d48e0c293 = L.marker(
+                [-23.679142, -46.763625],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_d7bd32ff53782f7b62eae50ccb95fc32 = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_9f10fca345e072ea1af7527a92dbd604 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_84791199e8432d181fc6a34a20017c92 = $(`<div id=&quot;html_84791199e8432d181fc6a34a20017c92&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: PARADA MATHIAS ARAÚJO B/C</div>`)[0];
+                popup_9f10fca345e072ea1af7527a92dbd604.setContent(html_84791199e8432d181fc6a34a20017c92);
+            
+        
+
+        marker_91801f691620ad06f775994d48e0c293.bindPopup(popup_9f10fca345e072ea1af7527a92dbd604)
+        ;
+
+        
+    
+    
+                marker_91801f691620ad06f775994d48e0c293.setIcon(icon_d7bd32ff53782f7b62eae50ccb95fc32);
+            
+    
+            var marker_5ced938b8ba5ef23fcc11d84453ea05c = L.marker(
+                [-23.672015, -46.741849],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_b00666290d3f2eb1aaea6b80c1ee7801 = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_3291c949f903a8174a31ab7938994b42 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_c6a6744d9b58cbe5b1df03804244b399 = $(`<div id=&quot;html_c6a6744d9b58cbe5b1df03804244b399&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: PARADA PIRAPORINHA B/C</div>`)[0];
+                popup_3291c949f903a8174a31ab7938994b42.setContent(html_c6a6744d9b58cbe5b1df03804244b399);
+            
+        
+
+        marker_5ced938b8ba5ef23fcc11d84453ea05c.bindPopup(popup_3291c949f903a8174a31ab7938994b42)
+        ;
+
+        
+    
+    
+                marker_5ced938b8ba5ef23fcc11d84453ea05c.setIcon(icon_b00666290d3f2eb1aaea6b80c1ee7801);
+            
+    
+            var marker_407914c3ee7cee7b457ef0eac3eef227 = L.marker(
+                [-23.596112, -46.653267],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_609d7804f92f6cb171c709c797286983 = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_f194fd0edfe2aa709eb5c5be045ff359 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_e44ae2ca0f865d0d3cb168d0ebbf8168 = $(`<div id=&quot;html_e44ae2ca0f865d0d3cb168d0ebbf8168&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: PARADA 1 - EDMUNDO VASCONCELOS B/C</div>`)[0];
+                popup_f194fd0edfe2aa709eb5c5be045ff359.setContent(html_e44ae2ca0f865d0d3cb168d0ebbf8168);
+            
+        
+
+        marker_407914c3ee7cee7b457ef0eac3eef227.bindPopup(popup_f194fd0edfe2aa709eb5c5be045ff359)
+        ;
+
+        
+    
+    
+                marker_407914c3ee7cee7b457ef0eac3eef227.setIcon(icon_609d7804f92f6cb171c709c797286983);
+            
+    
+            var marker_aef88a224dc2394004eedfc71802b9cc = L.marker(
+                [-23.610821, -46.668978],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_f19c218f548447af4b9e1067100ca01c = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_0e2a7aeb1bb02e786d9ab824baaf2bb6 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_fe541dd694ebe84db9d7ce42350ef344 = $(`<div id=&quot;html_fe541dd694ebe84db9d7ce42350ef344&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: SHOPPING IBIRAPUERA B/C</div>`)[0];
+                popup_0e2a7aeb1bb02e786d9ab824baaf2bb6.setContent(html_fe541dd694ebe84db9d7ce42350ef344);
+            
+        
+
+        marker_aef88a224dc2394004eedfc71802b9cc.bindPopup(popup_0e2a7aeb1bb02e786d9ab824baaf2bb6)
+        ;
+
+        
+    
+    
+                marker_aef88a224dc2394004eedfc71802b9cc.setIcon(icon_f19c218f548447af4b9e1067100ca01c);
+            
+    
+            var marker_cf669f68a68da8b197401cfa0c614afe = L.marker(
+                [-23.606836, -46.66517],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_96cf61a0a44e60b5765d0b122e779cac = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_4681f689d1d6e293840ff47d7109f697 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_86f2b96a4c257b928d1ee5bbd7b70047 = $(`<div id=&quot;html_86f2b96a4c257b928d1ee5bbd7b70047&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: JURUCE B/C</div>`)[0];
+                popup_4681f689d1d6e293840ff47d7109f697.setContent(html_86f2b96a4c257b928d1ee5bbd7b70047);
+            
+        
+
+        marker_cf669f68a68da8b197401cfa0c614afe.bindPopup(popup_4681f689d1d6e293840ff47d7109f697)
+        ;
+
+        
+    
+    
+                marker_cf669f68a68da8b197401cfa0c614afe.setIcon(icon_96cf61a0a44e60b5765d0b122e779cac);
+            
+    
+            var marker_75f424d08996de1edcf8a31bdda2fa73 = L.marker(
+                [-23.603016, -46.661581],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_e6d10a6e4aa21450986fe13c16d2d6a5 = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_b6b9212b8e2a0597d517bf3f9c1ed2fc = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_65d413e83a08821fe72fd63a8fdb184e = $(`<div id=&quot;html_65d413e83a08821fe72fd63a8fdb184e&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: MOEMA B/C</div>`)[0];
+                popup_b6b9212b8e2a0597d517bf3f9c1ed2fc.setContent(html_65d413e83a08821fe72fd63a8fdb184e);
+            
+        
+
+        marker_75f424d08996de1edcf8a31bdda2fa73.bindPopup(popup_b6b9212b8e2a0597d517bf3f9c1ed2fc)
+        ;
+
+        
+    
+    
+                marker_75f424d08996de1edcf8a31bdda2fa73.setIcon(icon_e6d10a6e4aa21450986fe13c16d2d6a5);
+            
+    
+            var marker_0f49511bfb0041ca8fa5f5c2d126ac3e = L.marker(
+                [-23.599261, -46.658076],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_ca50f5c8e3119e01254f50ac6e0cb463 = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_660e6fecd2f93f1effd7fec7bfdee5ca = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_9dfbc488b2d8c3d77386b982e34ebbb0 = $(`<div id=&quot;html_9dfbc488b2d8c3d77386b982e34ebbb0&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: REPUBLICA DO LIBANO B/C</div>`)[0];
+                popup_660e6fecd2f93f1effd7fec7bfdee5ca.setContent(html_9dfbc488b2d8c3d77386b982e34ebbb0);
+            
+        
+
+        marker_0f49511bfb0041ca8fa5f5c2d126ac3e.bindPopup(popup_660e6fecd2f93f1effd7fec7bfdee5ca)
+        ;
+
+        
+    
+    
+                marker_0f49511bfb0041ca8fa5f5c2d126ac3e.setIcon(icon_ca50f5c8e3119e01254f50ac6e0cb463);
+            
+    
+            var marker_da3e83d3e980978b72fe4478d0b7839e = L.marker(
+                [-23.596571, -46.649327],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_79b119860b80c80931f049dac1e93e5f = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_aa55473d3a8cdc4dfc18f36064160fe4 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_27c13ed8d9d23b8cd2de2fed3a3fd741 = $(`<div id=&quot;html_27c13ed8d9d23b8cd2de2fed3a3fd741&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: JOSE DE MAGALHAES B/C</div>`)[0];
+                popup_aa55473d3a8cdc4dfc18f36064160fe4.setContent(html_27c13ed8d9d23b8cd2de2fed3a3fd741);
+            
+        
+
+        marker_da3e83d3e980978b72fe4478d0b7839e.bindPopup(popup_aa55473d3a8cdc4dfc18f36064160fe4)
+        ;
+
+        
+    
+    
+                marker_da3e83d3e980978b72fe4478d0b7839e.setIcon(icon_79b119860b80c80931f049dac1e93e5f);
+            
+    
+            var marker_dcdf03d61f3bd0c780347dc9aa73d192 = L.marker(
+                [-23.596896, -46.645499],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_b639911b526e510cd32f8f283eef1bf9 = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_07c8bc184202a370fbf52cec1a6cc470 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_71c990f1d3117c0fe50980f284b08181 = $(`<div id=&quot;html_71c990f1d3117c0fe50980f284b08181&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: DOS OTONIS B/C</div>`)[0];
+                popup_07c8bc184202a370fbf52cec1a6cc470.setContent(html_71c990f1d3117c0fe50980f284b08181);
+            
+        
+
+        marker_dcdf03d61f3bd0c780347dc9aa73d192.bindPopup(popup_07c8bc184202a370fbf52cec1a6cc470)
+        ;
+
+        
+    
+    
+                marker_dcdf03d61f3bd0c780347dc9aa73d192.setIcon(icon_b639911b526e510cd32f8f283eef1bf9);
+            
+    
+            var marker_b495d9af2073d7b4b8ac26d4e702d216 = L.marker(
+                [-23.597185, -46.641936],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_bc33c8b1375e40dbcc378ca08132163a = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_d36fe391670fc8d2b289cff9430bdf75 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_526a35996baacc3a9f0515aeb431ad3a = $(`<div id=&quot;html_526a35996baacc3a9f0515aeb431ad3a&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: MARSELHESA B/C</div>`)[0];
+                popup_d36fe391670fc8d2b289cff9430bdf75.setContent(html_526a35996baacc3a9f0515aeb431ad3a);
+            
+        
+
+        marker_b495d9af2073d7b4b8ac26d4e702d216.bindPopup(popup_d36fe391670fc8d2b289cff9430bdf75)
+        ;
+
+        
+    
+    
+                marker_b495d9af2073d7b4b8ac26d4e702d216.setIcon(icon_bc33c8b1375e40dbcc378ca08132163a);
+            
+    
+            var marker_4c68510483867dabeda0280d46569c0e = L.marker(
+                [-23.598528, -46.638574],
+                {
+}
+            ).addTo(map_c45552a41b0474daf398c521166501c9);
+        
+    
+            var icon_8a968deb8f7e42e03517f24830bd6c58 = L.AwesomeMarkers.icon(
+                {
+  &quot;markerColor&quot;: &quot;red&quot;,
+  &quot;iconColor&quot;: &quot;white&quot;,
+  &quot;icon&quot;: &quot;info-sign&quot;,
+  &quot;prefix&quot;: &quot;glyphicon&quot;,
+  &quot;extraClasses&quot;: &quot;fa-rotate-0&quot;,
+}
+            );
+        
+    
+        var popup_0d82fd834727c3ba3d64ab0407e6e298 = L.popup({
+  &quot;maxWidth&quot;: &quot;100%&quot;,
+});
+
+        
+            
+                var html_1e2197d56d6bffe07c3f6925cab41cef = $(`<div id=&quot;html_1e2197d56d6bffe07c3f6925cab41cef&quot; style=&quot;width: 100.0%; height: 100.0%;&quot;>Parada: MACHADO BITTENCOURT B/C</div>`)[0];
+                popup_0d82fd834727c3ba3d64ab0407e6e298.setContent(html_1e2197d56d6bffe07c3f6925cab41cef);
+            
+        
+
+        marker_4c68510483867dabeda0280d46569c0e.bindPopup(popup_0d82fd834727c3ba3d64ab0407e6e298)
+        ;
+
+        
+    
+    
+                marker_4c68510483867dabeda0280d46569c0e.setIcon(icon_8a968deb8f7e42e03517f24830bd6c58);
+            
+</script>
+</html>" style="position:absolute;width:100%;height:100%;left:0;top:0;border:none !important;" allowfullscreen="" webkitallowfullscreen="" mozallowfullscreen=""></iframe></div></div>
+</div>
+</div>
+
+
+
+ ]]></description>
+  <category>Python</category>
+  <category>Mobilidade Urbana</category>
+  <guid>https://your-website-url.example.com/posts/onibus/</guid>
+  <pubDate>Thu, 20 Nov 2025 00:00:00 GMT</pubDate>
+  <media:content url="https://your-website-url.example.com/posts/onibus/Ônibus_elétrico_Eletra_home.jpg" medium="image" type="image/jpeg"/>
+</item>
+<item>
+  <title>REGRESSÃO LINEAR</title>
+  <dc:creator>Leandro Pires</dc:creator>
+  <link>https://your-website-url.example.com/posts/regressao/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p>O código desenvolvido em Python aplica regressão linear para encontrar a relação matemática entre as variáveis analisadas.</p>
+<div id="1687d10f" class="cell" data-execution_count="1">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> numpy <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> np</span>
+<span id="cb1-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> pandas <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> pd</span>
+<span id="cb1-3"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> plotly.express <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> px</span>
+<span id="cb1-4"></span>
+<span id="cb1-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Lê os Arquivos .txt e converte para para numeros Reais</span></span>
+<span id="cb1-6"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">with</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">open</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"X.txt"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"r"</span>) <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> arquivo:</span>
+<span id="cb1-7">    X <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(linha.strip()) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> linha <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> arquivo]</span>
+<span id="cb1-8"></span>
+<span id="cb1-9"><span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">with</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">open</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y.txt"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"r"</span>) <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">as</span> arquivo:</span>
+<span id="cb1-10">    y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> [<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>(linha.strip()) <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> linha <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> arquivo]</span>
+<span id="cb1-11"></span>
+<span id="cb1-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Construção da matriz X </span></span>
+<span id="cb1-13">X_1 <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array([[<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, xi] <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> xi <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> X], dtype<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>)</span>
+<span id="cb1-14">y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.array(y, dtype<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">float</span>)</span>
+<span id="cb1-15"></span>
+<span id="cb1-16"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> reg_linear(X, y):</span>
+<span id="cb1-17">    Xt <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.transpose(X) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Matriz transposta</span></span>
+<span id="cb1-18">    XtX <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.dot(Xt, X) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Produto da matriz XᵗX </span></span>
+<span id="cb1-19">    beta <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.dot(np.dot(np.linalg.inv(XtX), Xt), y) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Inverso da Matriz / Multiplica pela matriz Xᵗ e por y</span></span>
+<span id="cb1-20">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> beta  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># retorna [a, b]</span></span>
+<span id="cb1-21"></span>
+<span id="cb1-22">a, b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> reg_linear(X_1, y)</span>
+<span id="cb1-23"></span>
+<span id="cb1-24"></span>
+<span id="cb1-25"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># DataFrame para plot</span></span>
+<span id="cb1-26">df <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> pd.DataFrame({<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"x"</span>: X, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y"</span>: y})</span>
+<span id="cb1-27"></span>
+<span id="cb1-28"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Linha de regressão</span></span>
+<span id="cb1-29">x_line <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> np.linspace(<span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">min</span>(X), <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">max</span>(X), <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>)</span>
+<span id="cb1-30">y_line <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> a <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> b <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> x_line</span>
+<span id="cb1-31"></span>
+<span id="cb1-32"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Plot interativo</span></span>
+<span id="cb1-33">fig <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> px.scatter(df, x<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"x"</span>, y<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"y"</span>, title<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Regressão Linear"</span>)</span>
+<span id="cb1-34">fig.add_scatter(x<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>x_line, y<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>y_line, mode<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'lines'</span>, name<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'Regressão'</span>, line<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">dict</span>(color<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">'red'</span>))</span>
+<span id="cb1-35"></span>
+<span id="cb1-36">fig.show()</span></code></pre></div></div>
+<div class="cell-output cell-output-display">
+<div>            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script><script type="text/javascript">if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script>                <script type="text/javascript">window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.2.0.min.js" integrity="sha256-iZ2u/oU2wf/vDbl/ChcX93WgbBRSBvUO6N413hDz7xM=" crossorigin="anonymous"></script>                <div id="0c556b0e-39f1-44ed-a2e1-1d113a119b27" class="plotly-graph-div" style="height:525px; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("0c556b0e-39f1-44ed-a2e1-1d113a119b27")) {                    Plotly.newPlot(                        "0c556b0e-39f1-44ed-a2e1-1d113a119b27",                        [{"hovertemplate":"x=%{x}\u003cbr\u003ey=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"","marker":{"color":"#636efa","symbol":"circle"},"mode":"markers","name":"","orientation":"v","showlegend":false,"x":{"dtype":"f8","bdata":"MqLmaH0A8D\u002f7nqeKxU3wP7wvnDIIYfA\u002fZiKJlD9h8D+bvtDYV2HwP8K61dhXYfA\u002f19T2aSuA8D9GgsJaG0vxP65swvgjS\u002fE\u002fei+V2wtV8T9MOpt+HFbxP36ZgyURdfE\u002fMguE8jV18T8QjY9NRePxP5ttNzeRLfI\u002fhs43N5Et8j8iamaDuXTyPwkslGzddPI\u002fr7eR6eZ08j9lNNLp5nTyP\u002fQQuIvndPI\u002fwJs1payt8j8T+S2qrK3yPylTkEcnj\u002fM\u002fv+1dVSeP8z+r1vZk9CD1P0MfX+dDyfY\u002fO3ktKkTJ9j\u002fQmKFQiQT3P8ogteT1Mfc\u002fnuXAeRAy9z\u002fKUHftmDL3P6CI8KzYQfg\u002fSFmG6D3m+z\u002fEtNwAsPn7P\u002fyGCTGwAvw\u002fzGVkih+E\u002fT8bZNmeHqP9P4M7H1Ai1ABAHGA7bCLUAECM51NqsdQAQMXmu0CPIwFAZxBaTv8nAUD3mp1O\u002fycBQFJDpMqrSQFAz1rP3aNKAUA+JR\u002fRBFgBQFfAkc90cQFAI\u002fU2ZLJ6AkDD9sfLNYMCQIqdaLmRDgBA7g\u002fITPe9AECbXRcBZMwAQK13jTwGKgJA4zIkI90rAkCSPbKx3SsCQCOCx7TdKwJAqPnrzd0rAkCO3bW8NS8CQPZkfbebpANAmQSsg7WmA0DyYhej6PIDQIcGQdOw3gRA2Xi\u002fZ9JbBUAFku8\u002f6lsFQE\u002fPBLiOGwZAdZIKp20kBkB3WvjjbSQGQBF5DH6cJAZAi8Haail1BkDlruBqKXUGQH9mfpUqdQZAX6zy5St1BkBB9AD+LXUGQFlee1yMegZAdY7NL158BkD1tc0vXnwGQM752hygmAZAgdYcw0yZBkD80H8ZoJkGQO4QRHvi6AdAkczQTQztB0BMvu5opTUIQGhwrSDwSwhADmuLZvBLCEBdJaibFk0JQPqYNmj8ZgpAdw+j9Ya0C0DM\u002fasIEfcLQEYy73YS9wtAq9n6ABP3C0Amz8mTwhcMQCRJ86E+HQxAxNqHmn8dDECvi0yYYPkMQECwzw8XxQ5AmWRXlyWFD0AQUtZBrpEPQEwPKTK2kQ9Ai12hQX\u002fRD0AFaIGtADIIQMDbsIYIMghAbM35fDk4CEAIrsh71zgIQIMAynvXOAhATmkBvcc+CEAQ44DEt2kIQIrJT823aQhArJx8veHKCkDKQGoH4soKQDPIPV8S+wpAJ1zjlK3\u002fCkC\u002fXtqBwCELQNBilytO\u002fwxAjIym4KwwDUCbKL6PK5UNQLDsjPPplg1Aekyuq9SZDUAQI4oVRaQOQMDRM\u002foKHQ9A7H2TCZaED0Df4Ymmn4QPQDmLD5GMhRBAKV6+uuUdEUDydB9TCSIRQMV7IlMJIhFAezoLyn4kEUCF9FrYISURQF1Wdnw\u002fJhFAZmmnJVMmEUASNEQFtiYRQFua2QW2JhFAqp739jNAEUAMSE1aPqkRQK6fX30+qRFAu3qiD1ipEUDvF9Y8MwwSQC5ckqxrThJAlMLKVeNPEkBs\u002fMpV408SQNyIt8z6aBJAbrSIofSGEkBULAZa9oYSQBThUQj9hhJAFUYuX4ACE0AYgXODFOkTQGyxlQsg6RNA2\u002fLDCyDpE0Ah27nXQukTQHK\u002fQbJm6RNApx5cdQEAEECTmQTXrTcQQKiRXrwVWBBAsbM9z85TEUARINcs4FQRQPAe7rTziRFAyFOyRD+KEUCP\u002faEMiooRQNItfgzgjBFA\u002fKlplmoKEkDln8K5WlASQEZqW3vbYBJAoQUv\u002fNtgEkA1jBv922ASQKkJyYJ23BJAvzPbblbdEkAI\u002fcNLV94SQIvG4KB+3hJAGUg1iWsKE0Bs9IOH7QwTQJ4ipbOnDRNAIbvfd6YPE0B+gVOSXxATQPsELOi7FRNAN7GvadtmE0A1bcDENv8TQGwO56FADhRAUeVpzkgOFEAckJV0ug4UQIth7IcqFxRAKZH24k0aFEBETG5iYzkUQERMbmJjORRAed9OvLRAFEB53068tEAUQKVhO9dOQRRA62Cc9lBBFEBbrW+58UcUQMTSIObxRxRA5EaaWbxcFED2kI6a1l8UQBjyCafXXxRAEovTPazIFECWqg0vSckUQA1puJMp1xRAAJJhFkXXFEDPB5YWRdcUQJfINPytvxVAl+EPbbK\u002fFUAjQmVGs78VQCEQrPluHhRAM+6q3zKUFED5VD2oH8kUQH305yEgyRRAzKd7w23JFEAqaMZnb8kUQCJgzsY9zxRATCJVeEXPFEDqoqDuVs8UQDGFC4mQzxRA6bMVvJnPFECogjlw9c8UQBoEUwsI0BRAT25plUbVFEA7HAtkr9gUQHpIPKgV3RRA0+J6WdDdFEAz2OYE290UQJzxTjHc3RRARfX4rt3dFEAtEskj3t0UQOBb5x7ULBVAkQmvm9csFUBID6+b1ywVQHzGwqpRLRVAQp7DqlEtFUAQ8xqrUS0VQOEkBIp4LRVA51ClF7AtFUALWCrPITcVQDLGgDcmNxVA9HQNP\u002fA3FUAbaA1QajkVQCtK2S9uORVAe71rAtFUFUDsI\u002fc6xJMVQN8H8TEHgBZAG\u002f+TjzSvFkC9tCYMea8WQCkTJ3F7rxZAXAxWgnuvFkB4JbvW0FEXQLyiWu\u002fQURdASN4xuLUJGEDxkRd9WB8YQOiE8i\u002fdIRhA+QwA0nIwGEBeeeJUdkoYQD3HGoET\u002fBhATWkvoxv8GEALPAojAAAYQC7SHCQAABhA8uNOduoVGEC8QCoXrIwYQKU+Cu\u002ffpxhAzfe2wDmvGUACmlF4PK8ZQFZa4bRsGhpAeETGwmwaGkAxVF0U4SwaQHXqIrbliBpAtE2zDD2xGkDe\u002fNJ\u002fPrEaQN780n8+sRpAuwEtRD+xGkDn6jJEP7EaQIz3baY\u002fsRpAYP4qntzFGkBVsDD0K8YaQM7CPk0txhpADrqKTS3GGkDPK2npLgIbQF+VHiqUJRtAK4PL2ZcnG0B03fKwASobQJTs\u002fJJq3xtAuVquuTayHEAFT6W7NrIcQACj163xshxA\u002fHO7MTKzHEAQ7OdjtLMcQEq4uOAcMh1A3FEw9iNNHkAzI1O1bk0eQFnRgThvTR5AL3hdUcVNHkDbRd8Nl7AeQDDfUvNisx5AMN9S82KzHkApZqZkxLMeQF7zp\u002fTGQB9AwB4KztRAH0A1oVwAg7MfQO6BYgGKsx9ASFtCQMkVIEC00XxAyRUgQDL2wtrJFSBAqxeVdhgoIEDXpmCHGCggQPlYss2eNyBAj8TUJc5sHEDXo3+ekuEcQFAEG9KYJB1AcjSHOHZ0HUD3A53NdCQeQFYyFePx3B5Akwx4D\u002fLcHkBFp\u002f5NIBMfQByMkI7\u002fGx9AbHdGcTq0H0AFNRrcYzAgQIykYMzYMCBAAbIxdwyhIEBeit6Ukr8gQNR8O8CdvyBArVHLMp+\u002fIECtVDr9s78gQEMTGNSGGiFAeoHJ9IYaIUAKttdqkhwhQI7hcW6SHCFA0Xwur9IdIUD2QBTeLx4hQEVJ1\u002fzzJCFA+OhxfnAsIUAJ9gV\u002fcCwhQL6L4EkKMiFAvovgSQoyIUD7i6+dCjIhQI2HKIkTMiFAjzMzixMyIUBCf0WqEzIhQCi\u002fFBR9SyFAYXGpfX1LIUDFmgDGfUshQO70AKKoeCFAYIpXoqh4IUA1A2L\u002fU5AhQLi6\u002fNxpkCFAfE9z7amQIUC1a94gzPAhQG6PbTQwEiJAzVNIwwpmIkAfombix28iQLF00A\u002fKbyJAIwRrTrNwIkAk2z3CO3MiQD9Hp2ArgCJA9pO0+JmFIkDp24bE79IiQK3+Uyk\u002fBSBAqN9OPoAZIEAQONsyhBkgQHgBnxGOLyBACJ9\u002f29o9IEDl0Yvh2j0gQFSx3YjwPSBAEBKNHwdCIEBs5ODo9HIgQE\u002ftXer0ciBAPr3pGCePIEACCZB1ZZIgQPqf5nVlkiBAOFbiVtiTIEB7IZYh55MgQAwDcih6mCBAO23ePNyYIEAfN71h3JggQN0M1\u002f7cmCBAndWL4d6bIEAqTRCIt7QgQFLet6URuCBAXPSBixO4IECaVJddy7kgQESkLpMtuiBAIXbslS26IED+qF1LFu8gQBJ0ch4DDyFAHp6SWHQQIUDDc6ZYdBAhQLUfc7mFHCFAiuxXo\u002fEpIUAMb4Wj8SkhQIPuR28waiFAP1xQ1m5tIUBFcg6o63ghQEigYhYXgiFAuw3mrxiCIUB49vBt6uUhQKChIcMD6yFAMBXuz6v1IUD4+vKvBvkhQF2kUkoq+SFAwmxiNkEMIkAktJciTwwiQCpRsMbonCJABrkCubesIkCkvIYW4qwiQPus0TwErSJAHq3RPAStIkCZpN4kMAAiQE\u002fWMSUwACJADDR5H19YIkCIGsYuZVgiQKV1KID0WCJAzEoIM9JaIkCJACsl1lsiQOFZL9WWYiJAfpQmDIyTIkDSlkwMjJMiQD4PTQyMkyJAzvhNFY6TIkB0SCfinZQiQEUNtnfGlCJApy4vhA+VIkAeemRwwZUiQAU\u002fmUOz0yJA8cDGRzAiI0AysxnC6yUjQIbGVRjEKiNA+xJuOcQqI0BhaDUi0yojQA8IuAgWKyNADwi4CBYrI0CcOs1hjCsjQKGYPSTVPyNAQcTbxVOaI0DuhdlM25ojQAz\u002foI7eoSNAk46ay+OiI0A3wvXPPb4jQImWrHDP6iNAvkivl8\u002fqI0BoU0x7SCAkQGWnaXtIICRAI+dkwHlMJECJ45jAeUwkQDMXPf3ipCRAmfOplFuxJEAajC5aa78kQKQBaGFsvyRAwJiWP\u002fEEJUAMSlAR4wwlQGos3kQgDSVA\u002fXHeRy4NJUAD5NHqeiElQLgcGe16ISVAGhdvzjtRJUDSgVSXI4clQIzsHaAkhyVArlQXpJYAJEAJKvszmwAkQNQ3UGQEASRAEOKIweIEJEAUaJdl5wUkQM5NhYmpCiRAF83q6soRJEA1SfLryhEkQJcHp4TMESRAcpuPNBheJEC\u002f4JTSimskQLSwyuOVnSRASLHK45WdJEAPelLRorAkQLd9UtGisCRAF1jGN7OwJEC+8cFdSOAkQMHVURAL7iRA\u002f60ScGMSJUALS2KJ0xclQNJcJy7UGCVAQkVn5dQYJUAu61oP1RglQNgQnRLVGCVAYk8Dp9wYJUAg+fYd3xglQBgYbdGuMSVA+8Us5IyWJUBgRJNKjZYlQHVEk0qNliVAbFZhqHaoJUBqtkjyv7clQDoPvXH2wCVApVbbhy7lJUB3iJvQ3SAmQH0O7Ck9IiZAIY2ylgcjJkDNqOCsECYmQPMLKvFFsCZAEvIRCkawJkBLWNZfHLEmQEZTdRMKsyZATx2aqgqzJkAHDL2qCrMmQD7\u002fp9IMsyZACwOo0gyzJkB+Ki\u002fIFrMmQAL23T8xsyZAz+tYajGzJkCrr6kRRLMmQIl4EI4LACZAPPA1NwwAJkB6ePS9NR0mQLEJ6ug1HSZAhxpj6zUdJkDxRdpKxh0mQEzTQqodVSZAP1QNLt5YJkBpmuks+WAmQNkmWzyetCZAG\u002fgkN8y9JkATQvdsYNAmQK3TdfN91CZAruKgx+rVJkC+kHiOFOQmQEOheI4U5CZAD0NfTBtDJ0APPuIeiZ4nQDSOOY+snidAB7ZBchqfJ0A2XO6oww4oQJoXAAdcFShA0Wga8SEjKECdm11tIiMoQLj4DpgiIyhArjo70CIjKECRVILWIiMoQJ22ZOefMShAa5SAWvg4KEBNCGItjKsoQM9orL2qqyhA06VB5eWrKEBSFuA4BawoQPo0pFRZrihAi96kVFmuKEBsxnjBRNIoQKlEe8VE0ihAbCFualzSKEDqwdt2lxgpQCqu\u002fJXUqilAzLschzS0KUDcwi7xqeopQDm9k\u002fy67ClARnESRW95KkAwAsYmV5cqQKwGoIvlnypAMikwtY6nKkDnCLrTFLsqQLRvzgzxuypASSwphcfBKkCUAAAAAAAoQBVSEMd4AyhAQXBBWNIDKECqWQ\u002f02QMoQDNfD\u002fTZAyhAWUGe9tkDKEAZy7gMUAQoQCXLuAxQBChAFv+eAvEdKEDesa8gNx4oQJOR1Fg6HihAffZrS0AeKEDQblcQTh4oQA2\u002fm7hOHihAKS0zLNc7KEBYk0D61zsoQLpzOYWLPyhA1UIyPe1NKEAVaw9ZWk4oQILTiVlaTihAL0sF2FpOKEAaazkUsFQoQB0stCWyVChAhUkAY\u002fBUKEAgLWDlF1UoQBWkkx+KVyhAP4sBkJBXKEB8Tbhco1coQMkGHl2jVyhA8AfCXaNXKEAE2EgcwlsoQOJX56G5mChAshNMHdvgKEAfVfZfrEIpQK7eEQ42UilAHAi4JkFUKUAFEcgmQVQpQJBxo03OVClAZxgMvD1WKUDTKzO1g2IpQHdYQxGIYilAxYIKk+yMKUDFGcY8dacpQC1HAhroqylACSAmGuirKUAgSwLG8aspQAd\u002fqpqorilAshXrdIKvKUBivPfJla8pQCKnmizRrylA8JWQ6ZJhKkA3ZrCjlWEqQIlXg2qxYSpAVsT8LcdrKkDLeUCxfm4qQLdkJReBbipAfwidWkJvKkDcNhsLiXUqQGnLuNqDgSpAF9wbSoSBKkDfV+Z+StQqQOQKHT14FStA8PA0sQEZK0BxY7jXwForQB2uV+K1nCtAheYqCLecK0A1hA40CZ0rQDY2+stK\u002fitAsAVUAnH+K0BTI0+yhP4rQLWB23utECxAYNozsK0QLEDLt6Q+rhAsQHmb77SiMyxAVPLJXaJ6LEA1x6Z28HosQA7hC4c8gSxAN8PgtTyBLEAc0fxx+YMsQNIOOo9DiixASYlRWkyKLEBLpyE6TowsQHjNWDhY2yxAY4hZOFjbLECGjQ8Tyd0sQBGXbtHX3SxAcr6Ha73yLEAGrpNi8QMtQLb6eAFdEC1AY3pR82MQLUBKbfDuXTAtQEpt8O5dMC1AE\u002fLz7l0wLUBceREPXjAtQNsppOyEly1A07LQKyQBLkDG0esuJAEuQOnS6y4kAS5ASAF9zyAMLkDV2d6YgD8uQKDEQF8EAixA3UQJGpECLECSv4QV+AYsQOqc91X5BixARvyihVcHLEDWF4IogzssQAvL+Ng0PCxA4rO2tVGhLEDPCbHEe8osQCkZhbpgIi1A\u002f6qnZWQiLUDNVgdffSItQOpsSJGBIi1AcEuMii+gLUCiS7eLL6AtQL6yiYs3pS1AU\u002fxP6BfzLUAU2AfpF\u002fMtQODcF\u002f4X8y1AFwgaBhjzLUDIvAShGPMtQD5XyhUk8y1AKDe45R4QLkCEZSw7JBAuQMI7x9MkEC5AqZLH0yQQLkDCSasgJRAuQNBTLhPiFC5AFKJ3v0kiLkANuXe\u002fSSIuQEs7TMONTS5AyiV8KPZeLkBHsAuAKmAuQNfJIOFycy5AadIg4XJzLkDii2bkcnMuQCtkHOVycy5Akxa0okfKLkC8K+jS5xQvQLHnXAdTFS9AM2mgOoFcL0AzaaA6gVwvQDcfNT6mly9AWd4GUaeXL0CdpxTW6ZkvQImyFNbpmS9AzfIFee6ZL0Arz1PWk6YvQG\u002flxUFX3y9AU5sDn0zgL0A="},"xaxis":"x","y":{"dtype":"f8","bdata":"yUL6BejfkUAykTEhg+aiQBxdWOyGnJZA8rTuEI\u002fidED0ylNT5PqSQKKiJrzKmJZAHDOFjb0om0DRSm3ocHCWQFRoR6RIsHLAzNhlge9SnUBJZ0Ks5ICgQIaa4\u002fE9qoPAL5NZUMVvmEDU\u002foLtTtWkQHwnw7EgHIlAnur1Wp56j0Bz2yRh0rGVQESomgO3l6FAMKayl5QPokAUw0LN17KlQJGeRgSE7qtAAzs22dZSnEDab73wGB6UQMTkNhdlfadAyV41Z\u002f+soEBYs2c5hMuhQNIbAKuviYjAKq1pXeuPmkCu7ySc74moQJlcVJ+4vIdAZ5qlRIgGoEBdk5k2xPWgQFiuRGSimXdApO5RLbnanEBqI4KkOf+lQFyuSTs8eadALOYkT\u002fCbqkB+g153zkeSQC7RKq+lrodAFYhqYkFemkCcENE4hMqjQJqI815A+JhA7GTgGTvPpEC9otX8w5OqQDisSIq99K9AcGGEyD6tsUCcx5J8k0SxQDAc+9igK25ABgqCmnFyrEDSRb\u002fB5Z6bQKY4yJmYyppAJvFoRwrag0DScY8xSoevQM7q\u002fujwKpxAbITHfVhtnUBgSGLEN\u002f6rQFmlGUpP+KdACI3KGYQUo0DV37AvpJGrQERQ0mF3qKNArT+gw0HelUCwXYMLIYuxQIyxpasznLNAWmczwtZbrkBQYiEu+kegQICQgqY9gKBAkRStqQd6p0Cv3YeSJJyqQB5MLDZk2qdA8cXmR\u002fYDsEC8Fcz2+RClQBGd8LNEeadA2lPHrSN4rkBKQl7OeTKsQMbQ0CpTRqRAlVUeMxQBqUCqBJFO9ySrQESk+kmwzpFAwZ2zEN0Js0AKwVrm9gmvQOKeWYj5sa1Ah8Y0afG8rkCVFtbnmkiuQOwN4JZQmLBApX27IyYOo0A8DHYppiuoQPJiM1nj7KtA+Nkq62I4pUA0Q4I4Y1ilQNvgSv8knrNAfZu7Vk58okDYGyby8FWyQK+0EDuLbqBAZnX2+QRPsUAbjxtSmKOrQFo\u002fc+aksbhA1bIMSnsFs0Aci2vDWLCxQAslXz6eSrFAw0YGJjHRs0AdGStmd4ylQBAtd7Fq6ahAoBjgc6ocm0DaoSdsTCmsQEPRRcxI1rBAEOq+OVfuoUCQwqquoYy1QDgvf6oIbKJA+pfzrueTskAr6fjzkMWgQMQ6kBq8qrVAqPBIlAP0oECEOy2pVjq0QIPBZ0vGjbJAyP0rZso8qEA8njN8hIelQCGrrzwnk6ZAcUfyHuagtEDK4T1YiCCuQGb5gQt+Gq9AwhWlm573s0BiOfe1tresQA6diZVQVLdAPh+ymvvHpkB5xDdykfu1QOlchTkGCbdAPGLKSbOysEBIJAmSZNu1QIYglJy2I7BA\u002fkr5zDE7tkCdT14m9rG1QBw01H6VWKRAjA2vnGy9sUBcOHwJtsS1QBwiB+Kq4LRAwDMCVVF1pUA2peTQ\u002fJSpQP+rn3DRRbNAEQlka25cs0Avb6XtI8isQAaTZN9h07BAgN62Dk6BskB2zLtTrtqwQKfSM0aHmrBAQctnkgBItUCxwymEofytQJ\u002fGpY\u002fzELRAhVS93bxitEDO4u3Qxfe3QA1znScoCrZA89cjogO5tkDN+hNy77y0QNp2doiCfLZAeIggrsCztECJaeyp3RCjQDzHW00JE7ZAmmKYFpWKr0Bjx5le4vOzQGhYA6+N751Ahm5abmBPskB1kWxnV+y2QMZhT6E\u002fmbRAu8b0LYxetECw2uAbjJ+mQI0TvF05lLxAG1j\u002fzjZ9tEC8m2nwkHm2QFb12w+wfbRAFvc5RFB1s0Au9LeQhhewQJo35vv0xLJAhpbP28UJs0DQQ98RSrWtQCvhROMD1rVAxhRm\u002feaDs0AsuF9uOEWzQPh6YI8W8LZA7WaZFCBKt0B0IVBUEWm3QAQxzVoyMqtARnHZ+TRqt0A2cnEUfVq3QDxz78K8lrJAJZT08f+lukAKwFCX3ty3QN826rnI6LVAWS9LnXMLt0BULbaDRP+1QDlhSW5c\u002fLZAtJRY6Hx7sEComN79EOCzQB8nHqfBFbFAxn4d6aIZsUCPAv1Eg0+0QMQSb3KkQbxAf1M4zHoCvkAfmr4TNbO3QBzUx0qUt7JAMItxDGYbtUDUc8Slx8ezQL9x4UezkrVAHXWEkEHsuEDyFA0v48O\u002fQAdU5BPOobVAfBKRO4vdskDSisKW9F6vQG2PBOXnebBAQSBEpPDisUC\u002f1UKxwAK1QDPYX8wml7VA8wBUtPeUukAkiBJhUxW0QObf\u002fmio1bxA0WePpAuwskA0sO+RNNm4QJzS+SOnYrZA0siZw\u002fAktEDmalNkALCzQDZuqwvLZrVA9fpiRkJSukBOZ2hzknOvQHB93L2BirhAWccg\u002fPoXsUCMJObnJrmyQCSVVHpro7FAN+eTslzMuUBfskUyge+vQOd3I\u002f37IrpA4Ge+FoR7skDUD\u002fFNX\u002f+1QLeimmdsiLhAOSIHvLYgsUA\u002f5G9svcOzQF\u002fcWl5EUrlA2ufTxT52t0AqhKTjMMi6QPqNvATn17lAnJTcW9oEu0A1UH2F\u002fsSyQJGrLeLUwrlAp+CFNUqPt0D3FX8DOoWwQHTJDxxy0rdAgGhkUo7PuEBzZF1kUUm8QFXuIZIhK7xAE2WAfSlxuEAqSR33VUO+QNWFsx+IC71ApLeinyZOskDSfbZhrym1QEgKteOx\u002fbdAZMUqyZILvEAY0kXj+MW0QGLO6KjOD7NALiQA2ar0vUCql+EHP3q6QMIPi0SxgblA3garaqrgukCiJf1TJPm2QGiwPxgVpbpAdrMEgcAxt0DK2zTTbTm0QBpKEPHdf75AC4NBlmhoukDOElUOhJS1QHNbpqEZjbVARzviqdpdukAdWILz36q4QB0iYb5O0r1Ag\u002fc3gpzOukCgmvFwjLK9QGohEu5uCLxAIEtDVMxuvUBdhaGQnHbAQI3vp6EuWrxAu10DBKgzvUChWdCT3Ku7QGJAcUVRyLpAdR4aledAvEA8Eejp2+a6QIGPWwafP7xAKbPxz4EDu0AZsaZS4cK\u002fQBntR6qfLr5AhxbN1FEJvkARQGSIoFPAQNMZH2G\u002fPLtA1QRAfJZGwECzryGM5zy6QIGZPDQ+isBAGgw7EpEuwUDGZLWlKljAQFEgafd81b5AVhlnz2CTuUCjSVMQq9fBQArAtwZVE75A5Qzuxq2mwEC5GAShombBQLwtNQf+3sBAopcsspvdt0D6xeFVaji4QN7d02ycg7pAVNFxBuvWv0CU1YPMhFnCQMshBg6SsMFAPc3g\u002fOMGwUBDho\u002f+5ivAQL53dd49O71A8dHVjH5nwEB5JHfJYBe8QKqOAhpMM8JAR2Vml4+svkCvMdkSsRu\u002fQNdFCjra0sBApH+Fy0whwkBq0+59Uau\u002fQEzNH44BlcFAjRsHX\u002fM\u002fw0DASvEsHZnDQH0T448QpsNAM8jHyZxpwkDy+frO4fq\u002fQOuIzyFpn8BAa1cSU015wEBf2Ugh1au\u002fQGd3qQBLMsBA8Hmq5LlruUCQoQDFVT\u002fCQAaBRwWIDcRAmuz7Pb1JwUA5dczSZWfCQPiiRn8CjL5AjNaSw7suwECwsmx\u002fydjCQA45XndJDMJA6SPonKjgw0A6g50A65fAQHiTnCb+zb5A\u002f9GlwoJWv0BD7ZlwjAbAQLklzDgiF8RAXzROb5bXwUBVpxctFLzCQO+bOpV01sFAlb1lf+DgwkBLGXEbICTDQJAfHBSojsVAPcFf0+enxEAHxe\u002fGyoLDQN4EZmBBtrtAIcX\u002fT9tBukCSNMZKZAbCQGoUo3Usu8BAoYuwVC5ev0AbyJ6N79K\u002fQAyuMyklRcFAOVec9LlXvkAM\u002f5oaYmC\u002fQAJGamMsRb5AIYGDliXgwkAostGalwHAQAa3MF70gL1A+XBjmgFawEAf+g3LwerBQCFqKkdkXMFAeHIcnhP2wEDZAe+P8TrBQD6\u002f6ArNBsJAQjQJEWXawECyb9uZYMPAQCqThQgHF71A5HkVfkPrwUDfb04wxpfCQKSi8Hu\u002fgMRA9RBikV3\u002fw0B6Ni38WLvBQOF39tyUqsJA8gyzDAuBwEB+qbc7HlrDQKzM5qlQNMVAsWCELv7DwUDEz2oB883CQPb0LesVZ8BAOxl1l3pHwEBs1rqesfS9QGXNe57PkcBAYMN8QgdHvkBv7qDyisPBQIDwi0Ds0MNAXYEtZOruv0B+FcAByYLAQJDTBJmip8BAoLwZn0WawkA+lBPwkurBQHHaZ4+JHsVAzEp0haufw0B7X+ya\u002fbnCQKz4u78YfMZAvhFhXGp+wUBSXB5GO4HBQCLfHAAtsb5AskFcsq+Bw0Bpfx3c83fCQOdas1XmcMFAttW+IfA4w0CEnlWfwVrBQOqemlP01MBAr+pO5LhSwUBzQoteETTCQMps8fG0isNAWpWtqYstvkBt2eqiFyzBQCa9b4OWOsNAtkHgAfxAwEDro8qECQXHQJYhkphW18FAlkZPuloHxkBEzjAOukLEQFt4\u002fIrAg8JAtylkdDrpvkCqkdnz2GvDQJXsJiyKNsJAXwKD\u002f10GxkBHYVYLrA7CQH5s6X69RsVAU9Q25xJmxEA9Z3SfveXFQKVk7ibLasVAD1rVBSz3w0AOAJsLEazDQP\u002f8dRhiM8RAsEh8Bd9nw0BVwP0tyzvDQNPswNnK\u002f8ZAl06jiM2AxkCpAFvTx62\u002fQF7+SAzXo8ZAjDUSu+\u002fKxEAnA5XfKrTGQPxIVPDQuMJA9YljtbHBxUBCPWN7MVXBQGmdSHfCMsJAZLMtb02RyEA14gLB+oXCQLE4ZybwtspAYsi1BuYQxkDN+bxrIi3HQF6JXy83TcVAH4AEAmF0xkD3RiiC6VDFQAwyMzXYDMZADw9mwMORxEB8KqJLnrHDQJJtJMWHRcZAr2+42MzRx0BeBFwYx+fEQN27ZVsaHsRA5pdqRLdvyEDMJrbuSmnEQB6fydqCA8RAJ+536yZCxECUOJWjk+7EQHRcQRYQsMVAfLOIaEUzykAGh5ffoqbDQBj4mTT39MRAOxAV8jA0xUDqlXNWMizEQA1l0n+VncZAgDyszfuQxECvvIwPr5jBQOxPzmHX5cNA\u002fk6V\u002fwfVx0ABTEdhQQvFQFUJ9qYGmcNANgV59q9gxUDr6oLwmJnFQF\u002f7TEsZOclAelzouB0WxUBBEU91ubvHQKFHJRx2mMVAsYjLfRfCyEDkPVHBkCTDQBnO5SzIfcZAsYOWHKOLx0BjXbK9covHQJtxfu3eRsRABSNVxIzyxEBgtmBm4VPGQAZoTJkdosVAk2iNHxkhx0DXa6bYisLCQJbCOiUMHsdAoCnfUh1AyEBjDhtft\u002fvDQJYy4Vy108VApGm6UgdPyECyE8VcG63GQOG5K3lx3sZA0VWWnjifyEC1sA\u002fk5NbFQH2PH5yX8cZAR5PswixdxUBZLYzjPyfHQCu143qgs8VAhDiAhGA1yEBJ0nj\u002fgyXJQK227mpAR8NAV75GSpFkxUC76MNpywDEQKgTSCUYnMlAmXw7u4q6xEDP5D7j\u002fmfGQG0sy69WeMhAuIBO+0PXx0DWrOzMnGbIQJnm9\u002fKx3cZAv6HOIrdcyUBOIR8RKUfJQNVgviRiO8hAQJHPSEAjyUAi6SyP8WXFQHLBHQSvGMlAzFHD5vKLx0Bkbp6Rr7TGQCb7X1lNW8dA72rr3SH6xUB3sqkSuOvIQMAjm53H2clA2ZZzv3Zwx0BWJt2pM6rLQDsWxYehm8hAIM1B+wwEzkAB4T6VIcrIQEXKAQ7kY8xAD19y59V+xkCqjj0QM0zHQHRK0kQSYchACdCFGh6iyUBk6fS5fJ\u002fHQMZmy4u\u002fUclAZ3lhPzITzUDz6nByTHPKQPIOh9Y\u002fNsZAydz\u002fnKcBy0Dai6s6AzTKQNTRxDRwO8tA+hf0t7Nzy0ABW+o7l03FQEFyOQmAysZAwHMpBDxbyUB07XeGABnFQL0\u002f64LfIshAVGLulShHyEBaPxjvGtjHQCMYA9emxsdAyzlLuc4YyUBjrVnjJHfIQAhrKdUL3shAX2DCxxVaxEA94WjykxnIQMpGW7fJ98VAJoso8rwJy0BrD71\u002fbuTHQJm5YJsAbsRAGa06160byUDvSYS80ivJQMH9\u002f\u002fiqt8ZAkvvgssMgyECcGteTDUPFQD3YzpIbj81AyrtgtnzYx0CvfO+5i2HKQBw5nmB3h8ZAslg\u002fZMcxx0C78hNxzV7JQKZcVC+JPMpAz5tko3iQx0CKEjMpUJfJQEI3jbSTS8hA\u002f1h785nfxkDze8fZfXLHQGgU0BTbm8lAMi8oyHkty0ChNgL41evKQFz3X7L4VsdACMX7cZReyEA0O9psMxXKQF6wHFvca8tAkB964SQox0Aj5TMdBFPGQJb8mqIwgcdAj2C9QwpGy0Dt2k+HO4vIQNPfzkKPLshAMzXQctrvyEBw+KY2GULMQF6uPwEX9MtA+cgnKB2HykDv+kHwQvXGQBhoyX7JpspASYDj03ovykDD3JYpvODOQCKEt7cEus5AzGY\u002f8AkEzUCIbaw5jODHQOpjkQziM8VAS0Y4vbfAyUDKMurAeyPOQMMWG9fDS8hARU\u002fkUVn8zECRI4h4ybrJQMCs9EIc1stAqLV8\u002fRHUy0Asil9Jy+3KQMKMok7qWs1AzsPXmqiCyUAYntMfE3zLQKND+EI\u002fgcpA1z3\u002faREYy0B\u002fE720eCbOQG9Jq2QUp89ApXXIxWdYy0CaJIAy7RnOQDwqbP4jIM5AtcVugNa0zEDO5WN0x8rMQDumSfLMws1AqnuKGKg9zUBEbrAX3ADMQG8LmOU\u002fMstABQoXznRozEBgNKZb+6LQQBLK\u002f9mxK8xAb3vXbhzoykDIXSue513QQKVssFrXMNBA65xKKxthzkA746lVqnLLQE7qfpgZycxAqpw0csiUzUCjjmMfzD\u002fLQCY5AiGMLMxAKycR75u7zkAlbHc5mXTNQIX0f9+I18tAs6jkApGTy0CitFznrZnJQD2NfgCLWspA2aotQwAUyUBvKMWgB0jPQAOd8c+\u002f181As2\u002fesILLzUApcXYb86fLQPnTfyhLRsdABWJ8nJNszUBHd321CcfNQNHWfvP1bc5AcLQxwzauykDgsnrss8jJQApRvpFTOspA3sBDdFpezUDUk8fKmvPLQC6tmKHuP8xAEVDkCtw5z0C\u002f\u002f47gdNfNQLye8gP3p9BA4ak981HDzkCzr4onmxjNQP7NN928TtBAnR9fGgstzUBa8lMPfTjNQCced8CLDMtAu\u002fOGiitLykCM7j8GYWrQQCUZdPudlMtAjFqg7ZoLzEBQls\u002fdGwDNQM4Mvl5HUNBAOkhpRqfVzEAtWDc9HU3PQCT2EJCT48pAiqJ0ggO+zkDMGoqozW7OQG873qUcmM1Aiz69wIa1zkBStNAuccbOQOg\u002fIoObntBAehl1tbtJ0EAX5He12BfQQOOzcXNmZNFAPbXHbRpAz0BAZtbc7orOQKl4rqr8JtBAfBG++aAx0UC6e3kizJ3MQJnJZb8bhM9Ahfk8xeTAz0A="},"yaxis":"y","type":"scatter"},{"line":{"color":"red"},"mode":"lines","name":"Regress\u00e3o","x":{"dtype":"f8","bdata":"MqLmaH0A8D\u002f4xp6Bh2ryP73rVpqR1PQ\u002fgxAPs5s+9z9INcfLpaj5Pw5af+SvEvw\u002f1H43\u002fbl8\u002fj\u002fM0fcKYnMAQDDkUxdnqAFAkvavI2zdAkD1CAwwcRIEQFgbaDx2RwVAuy3ESHt8BkAeQCBVgLEHQIBSfGGF5ghA42TYbYobCkBGdzR6j1ALQKmJkIaUhQxADJzskpm6DUBurkifnu8OQGhg0tVREhBAmmkAXNSsEEDMci7iVkcRQP17XGjZ4RFALoWK7lt8EkBgjrh03hYTQJGX5vpgsRNAwqAUgeNLFED0qUIHZuYUQCazcI3ogBVAVryeE2sbFkCIxcyZ7bUWQLrO+h9wUBdA6tcopvLqF0Ac4VYsdYUYQE7qhLL3HxlAgPOyOHq6GUCw\u002fOC+\u002fFQaQOIFD0V\u002f7xpAFA89ywGKG0BEGGtRhCQcQHYhmdcGvxxAqCrHXYlZHUDYM\u002fXjC\u002fQdQAo9I2qOjh5APEZR8BApH0BuT392k8MfQE+sVv4KLyBA6LBtQUx8IECBtYSEjckgQBm6m8fOFiFAsr6yChBkIUBLw8lNUbEhQOTH4JCS\u002fiFAfMz309NLIkAV0Q4XFZkiQK3VJVpW5iJARto8nZczI0Df3lPg2IAjQHfjaiMaziNAEOiBZlsbJECp7JipnGgkQELxr+zdtSRA2vXGLx8DJUBz+t1yYFAlQAz\u002f9LWhnSVApAMM+eLqJUA9CCM8JDgmQNYMOn9lhSZAbxFRwqbSJkAHFmgF6B8nQKAaf0gpbSdAOR+Wi2q6J0DRI63OqwcoQGooxBHtVChAAy3bVC6iKECbMfKXb+8oQDQ2CduwPClAzTogHvKJKUBmPzdhM9cpQP5DTqR0JCpAl0hl57VxKkAwTXwq974qQMhRk204DCtAYVaqsHlZK0D6WsHzuqYrQJJf2Db88ytAK2TveT1BLEDEaAa9fo4sQF1tHQDA2yxA9XE0QwEpLUCOdkuGQnYtQCd7YsmDwy1Av395DMUQLkBYhJBPBl4uQPGIp5JHqy5Aio2+1Yj4LkAiktUYykUvQLuW7FsLky9AU5sDn0zgL0A="},"y":{"dtype":"f8","bdata":"vPD3PblWlUAE3wmFOa2XQErNG8y5A5pAkLstEzpanEDWqT9aurCeQA\u002fMqFCdg6BAMsMxdN2uoUBVurqXHdqiQHmxQ7tdBaRAnKjM3p0wpUC\u002fn1UC3lumQOOW3iUeh6dABo5nSV6yqEAqhfBsnt2pQEx8eZDeCKtAcHMCtB40rECTaovXXl+tQLdhFPueiq5A2lidHt+1r0D\u002fJxOhj3CwQJCj17IvBrFAIh+cxM+bsUC0mmDWbzGyQEYWJegPx7JA15Hp+a9cs0BpDa4LUPKzQPqIch3wh7RAjAQ3L5AdtUAegPtAMLO1QLD7v1LQSLZAQHeEZHDetkDT8kh2EHS3QGVuDYiwCbhA9enRmVCfuECHZZar8DS5QBrhWr2QyrlArFwfzzBgukA82OPg0PW6QM9TqPJwi7tAYc9sBBEhvEDxSjEWsba8QIPG9SdRTL1AFkK6OfHhvUCmvX5LkXe+QDg5Q10xDb9AyrQHb9Giv0AvGGbAOBzAQPdVSMkIZ8BAwJMq0tixwECJ0QzbqPzAQFEP7+N4R8FAGk3R7EiSwUDkirP1GN3BQK3Ilf7oJ8JAdQZ4B7lywkA+RFoQib3CQAaCPBlZCMNAz78eIilTw0CY\u002fQAr+Z3DQGE74zPJ6MNAKnnFPJkzxEDztqdFaX7EQLz0iU45ycRAhDJsVwkUxUBNcE5g2V7FQBauMGmpqcVA3+sScnn0xUCoKfV6ST\u002fGQHFn14MZisZAOqW5jOnUxkAC45uVuR\u002fHQMsgfp6JasdAlF5gp1m1x0BcnEKwKQDIQCbaJLn5SshA7xcHwsmVyEC3VenKmeDIQICTy9NpK8lASdGt3Dl2yUASD5DlCcHJQNpMcu7ZC8pAo4pU96lWykBtyDYAeqHKQDUGGQlK7MpA\u002fkP7ERo3y0DHgd0a6oHLQI+\u002fvyO6zMtAWP2hLIoXzEAhO4Q1WmLMQOt4Zj4qrcxAs7ZIR\u002fr3zEB89CpQykLNQEUyDVmajc1ADXDvYWrYzUDWrdFqOiPOQJ\u002frs3MKbs5AaCmWfNq4zkAxZ3iFqgPPQPqkWo56Ts9AwuI8l0qZz0A="},"type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"},"margin":{"b":0,"l":0,"r":0,"t":30}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"x"}},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"y"}},"legend":{"tracegroupgap":0},"title":{"text":"Regress\u00e3o Linear"}},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('0c556b0e-39f1-44ed-a2e1-1d113a119b27');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };            </script>        </div>
+</div>
+</div>
+
+
+
+ ]]></description>
+  <category>Python</category>
+  <category>Tecnologia</category>
+  <guid>https://your-website-url.example.com/posts/regressao/</guid>
+  <pubDate>Thu, 20 Nov 2025 00:00:00 GMT</pubDate>
+  <media:content url="https://your-website-url.example.com/posts/regressao/bg4.png" medium="image" type="image/png" height="64" width="144"/>
+</item>
+</channel>
+</rss>
